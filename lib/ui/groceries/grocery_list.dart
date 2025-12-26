@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../data/mock_grocery_repository.dart';
 import '../../models/grocery.dart';
 import 'grocery_form.dart';
+import 'grocery_tile.dart';
+import 'grocery_list_tab.dart';
+import 'grocery_search_tab.dart';
 
 class GroceryList extends StatefulWidget {
   const GroceryList({super.key});
@@ -11,6 +14,7 @@ class GroceryList extends StatefulWidget {
 }
 
 class _GroceryListState extends State<GroceryList> {
+  int _currentTab = 0;
 
   void onCreate() async {
     // Navigate to the form screen using the Navigator push
@@ -27,42 +31,40 @@ class _GroceryListState extends State<GroceryList> {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = const Center(child: Text('No items added yet.'));
-
-    if (dummyGroceryItems.isNotEmpty) {
-      //  Display groceries with an Item builder and  LIst Tile
-      content = ListView.builder(
-        itemCount: dummyGroceryItems.length,
-        itemBuilder: (context, index) =>
-            GroceryTile(grocery: dummyGroceryItems[index]),
-      );
-    }
+    
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Your Groceries'),
         actions: [IconButton(onPressed: onCreate, icon: const Icon(Icons.add))],
       ),
-      body: content,
-    );
-  }
-}
-
-class GroceryTile extends StatelessWidget {
-  const GroceryTile({super.key, required this.grocery});
-
-  final Grocery grocery;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      leading: Container(
-        color: grocery.category.color,
-        width: 15,
-        height: 15,
+      body: IndexedStack(
+        index: _currentTab,
+        children: [
+          GroceryListTab(items: dummyGroceryItems),
+          GrocerySearchTab(items: dummyGroceryItems)
+        ],
       ),
-      title: Text(grocery.name),
-      trailing: Text(grocery.quantity.toString()),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentTab,
+        selectedItemColor: Colors.red,
+        onTap: (index) {
+          setState(() {
+            _currentTab = index;
+          });
+        },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.local_grocery_store),
+            label: 'Grocery',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search), 
+            label: 'Serach'),
+         
+        ],
+      ),
     );
   }
 }
+
